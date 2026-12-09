@@ -90,7 +90,7 @@ type RegistrationFormProps = {
   validateForm: (event: any) => false | undefined;
 };
 
-  function RegistrationForm ({guestData, handleChange, validateForm}: RegistrationFormProps) {
+function RegistrationForm ({guestData, handleChange, validateForm}: RegistrationFormProps) {
 
 return (
   <div className="col-lg-4">
@@ -143,11 +143,11 @@ return (
             
         >
             <option hidden>=== Wybierz opcje ===</option>
-            <option value="Standard">Standard</option>
-            <option value="Student">Student</option>
-            <option value="VIP">VIP</option>
-            <option value="Premium">Premium</option>
-            <option value="Speaker">Speaker</option>
+            <option value="standard">Standard</option>
+            <option value="student">Student</option>
+            <option value="vip">VIP</option>
+            <option value="premium">Premium</option>
+            <option value="speaker">Speaker</option>
         </select>
 
         <button
@@ -163,6 +163,7 @@ return (
 )}
 
 function App() {
+  const [guests, setGuests] = useState<Guest[]>(initialGuests);
   const [guestData, setguestData] = useState({
         name: "",
         email: "",
@@ -180,48 +181,62 @@ function App() {
     }
 
   function handleSubmit(event: any) {
-      event.preventDefault();
-      console.log(guestData);
+    event.preventDefault();
+
+    const newGuest: Guest = {
+      id: guests.length + 1,
+      name: guestData.name,
+      email: guestData.email,
+      phone: guestData.phoneNo,
+      ticketType: guestData.ticketType,
+    };
+
+    setGuests((prev) => [...prev, newGuest]);
+
+    setguestData({
+      name: "",
+      email: "",
+      phoneNo: "",
+      ticketType: "",
+    });
   }
 
-    function validateForm(event: any) {
-        event.preventDefault();
-        if (guestData.name.length < 3){
-          alert("Imie nie może być puste i musi mieć conajmniej 3 znaki");
+  function validateForm(event: any) {
+      event.preventDefault();
+      if (guestData.name.length < 3){
+        alert("Imie nie może być puste i musi mieć conajmniej 3 znaki");
+        return false;
+      }
+      const [imie, nazwisko] = guestData.name.split(" ");
+      if (
+          imie[0] === imie[0]?.toUpperCase() &&
+          nazwisko[0] === nazwisko[0]?.toUpperCase()
+      ) {
+          
+      } else {
+          alert("Imie i nazwisko powinno zaczynać się na wilką litere ");
           return false;
-        }
-        const [imie, nazwisko] = guestData.name.split(" ");
-        if (
-            imie[0] === imie[0]?.toUpperCase() &&
-            nazwisko[0] === nazwisko[0]?.toUpperCase()
-        ) {
-            
-        } else {
-            alert("Imie i nazwisko powinno zaczynać się na wilką litere ");
-            return false;
-        }
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; 
-        if (!emailRegex.test(guestData.email)) {
-            alert("Podaj poprawny adres e-mail!");
-            return false;
-        }
-        if (guestData.phoneNo.replaceAll(" ","").length != 9) {
-          alert("Numer powinien mieć 9 cyfr");
+      }
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; 
+      if (!emailRegex.test(guestData.email)) {
+          alert("Podaj poprawny adres e-mail!");
           return false;
-        }
-        if (guestData.ticketType.length <= 0){
-          alert("Typ biletu nie został wybrany");
-          return false;
-        }
-        else {
-            handleSubmit(event)
-            setguestData ({
-              name: "",
-              email: "",
-              phoneNo: "",
-              ticketType: "",
-            });
-        }
+      }
+      if (guestData.phoneNo.replaceAll(" ","").length != 9) {
+        alert("Numer powinien mieć 9 cyfr");
+        return false;
+      }
+      if (guestData.ticketType.length <= 0){
+        alert("Typ biletu nie został wybrany");
+        return false;
+      }
+      if (guests.length >= 10){
+        alert("Przepraszamy, wszystkie miejsca zostały już zajęte!");
+        return false;
+      }
+      else {
+          handleSubmit(event) 
+      }
     }
 
   
@@ -258,7 +273,7 @@ function App() {
                 Zarejestrowani uczestnicy
               </div>
               <div className="display-6 fw-bold">
-                {initialGuests.length} <span className="fs-6 text-secondary">/ 10</span>
+                {guests.length} <span className="fs-6 text-secondary">/ 10</span>
               </div>
             </div>
           </div>
@@ -269,7 +284,7 @@ function App() {
                 Wolne miejsca
               </div>
               <div className="display-6 fw-bold text-success">
-                {10 - initialGuests.length}
+                {10 - guests.length}
               </div>
             </div>
           </div>
@@ -310,7 +325,7 @@ function App() {
                 </h2>
 
                 <span className="badge bg-primary">
-                  {initialGuests.length} uczestników
+                  {guests.length} uczestników
                 </span>
 
               </div>
@@ -343,7 +358,7 @@ function App() {
 
               {/* <!-- GUEST ITEMS --> */}
               <div className="list-group list-group-flush">
-                {initialGuests.map((guest) => (
+                {guests.map((guest) => (  
                   <GuestItem key={guest.id} {...guest} />
                 ))}
               </div>

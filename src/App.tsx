@@ -1,8 +1,16 @@
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './App.css'
-import { useState, type ChangeEvent } from "react";
+import { useState } from "react";
 
-const initialGuests = [
+type Guest = {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  ticketType: string;
+};
+
+const initialGuests: Guest[] = [
   {
     id: 1,
     name: "Anna Kowalska",
@@ -26,7 +34,133 @@ const initialGuests = [
   },
 ];
 
+function GuestItem({ name, email, phone, ticketType }: Guest) {
+  const initials = name
+    .split(" ")
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
 
+  let badgeClass = "bg-primary";
+  let ticketLabel = "Standard";
+  if (ticketType === "vip") {
+    badgeClass = "bg-warning text-dark";
+    ticketLabel = "VIP";
+  } else if (ticketType === "student") {
+    badgeClass = "bg-success";
+    ticketLabel = "Student";
+  }
+
+  return (
+    <article className="list-group-item px-0 py-3">
+      <div className="d-flex align-items-center gap-3">
+        <div className="guest-avatar">{initials}</div>
+
+        <div className="flex-grow-1">
+          <div className="fw-semibold">{name}</div>
+          <div className="small text-secondary">{email}</div>
+          <div className="small text-secondary">{phone}</div>
+        </div>
+
+        <div className="text-end">
+          <span className={`badge ${badgeClass}`}>{ticketLabel}</span>
+          <div className="mt-2">
+            <button
+              className="btn btn-sm btn-outline-danger"
+              type="button"
+            >
+              Usuń
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+type RegistrationFormProps = {
+  guestData: {
+    name: string;
+    email: string;
+    phoneNo: string;
+    ticketType: string;
+  };
+  handleChange: (event: any) => void;
+  validateForm: (event: any) => false | undefined;
+};
+
+  function RegistrationForm ({guestData, handleChange, validateForm}: RegistrationFormProps) {
+
+return (
+  <div className="col-lg-4">
+    <section className="card shadow-sm p-4">
+      <h2 className="h5 fw-bold mb-3">
+        Dodaj uczestnika
+      </h2>
+
+      <form onSubmit={validateForm}>
+
+        <label htmlFor="name">
+          Imię i nazwisko
+        </label>
+        <input
+          type="text"
+          placeholder="Jan Kowalski"
+
+          onChange={handleChange}
+          value={guestData.name}
+          id="name"
+          name="name"
+        />
+
+        <label htmlFor="email">Adres e-mail</label>
+        <input
+            type="text"
+            value={guestData.email}
+            id = "email"
+            name = "email"
+            onChange={handleChange}
+            
+        />
+
+        <label htmlFor="phoneNo">Numer telefonu</label>
+        <input
+            type="text"
+            value={guestData.phoneNo}
+            id = "phoneNo"
+            name = "phoneNo"
+            onChange={handleChange}
+            
+        />
+
+        <label htmlFor="ticketType">Rodzaj biletu </label>
+        <select
+            id="ticketType"
+            name="ticketType"
+            value={guestData.ticketType}    
+            onChange={handleChange}
+            
+        >
+            <option hidden>=== Wybierz opcje ===</option>
+            <option value="Standard">Standard</option>
+            <option value="Student">Student</option>
+            <option value="VIP">VIP</option>
+            <option value="Premium">Premium</option>
+            <option value="Speaker">Speaker</option>
+        </select>
+
+        <button
+          type="submit"
+          className="btn btn-primary w-100"
+        >
+          Dodaj uczestnika
+        </button>
+
+      </form>
+    </section>
+  </div>
+)}
 
 function App() {
   const [guestData, setguestData] = useState({
@@ -46,22 +180,32 @@ function App() {
     }
 
   function handleSubmit(event: any) {
-        event.preventDefault();
-        console.log(guestData);
-    }
+      event.preventDefault();
+      console.log(guestData);
+  }
 
     function validateForm(event: any) {
+        event.preventDefault();
         if (guestData.name.length < 3){
           alert("Imie nie może być puste i musi mieć conajmniej 3 znaki");
           return false;
         }
-        // if (split(guestData.name)){
-
-        // }
-        // if (guestData.email.){
-
-        // }
-        if (guestData.phoneNo.trim().length != 9) {
+        const [imie, nazwisko] = guestData.name.split(" ");
+        if (
+            imie[0] === imie[0]?.toUpperCase() &&
+            nazwisko[0] === nazwisko[0]?.toUpperCase()
+        ) {
+            
+        } else {
+            alert("Imie i nazwisko powinno zaczynać się na wilką litere ");
+            return false;
+        }
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; 
+        if (!emailRegex.test(guestData.email)) {
+            alert("Podaj poprawny adres e-mail!");
+            return false;
+        }
+        if (guestData.phoneNo.replaceAll(" ","").length != 9) {
           alert("Numer powinien mieć 9 cyfr");
           return false;
         }
@@ -80,76 +224,7 @@ function App() {
         }
     }
 
-    function GuestItem (){
-      return (
-      <div className="col-lg-4">
-            <section className="card shadow-sm p-4">
-              <h2 className="h5 fw-bold mb-3">
-                Dodaj uczestnika
-              </h2>
-
-              <form onSubmit={handleSubmit}>
-
-                  <label htmlFor="name">
-                    Imię i nazwisko
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Jan Kowalski"
-
-                    onChange={handleChange}
-                    value={guestData.name}
-                    id="name"
-                  />
-
-                <label htmlFor="email">Adres e-mail</label>
-                <input
-                    type="text"
-                    value={guestData.email}
-                    id = "email"
-                    name = "email"
-                    onChange={handleChange}
-                    
-                />
-
-                <label htmlFor="phoneNo">Numer telefonu</label>
-                <input
-                    type="text"
-                    value={guestData.phoneNo}
-                    id = "phoneNo"
-                    name = "phoneNo"
-                    onChange={handleChange}
-                    
-                />
-
-                <label htmlFor="ticketType">Podaj rase postaci </label>
-                <select
-                    id="ticketType"
-                    name="ticketType"
-                    value={guestData.ticketType}    
-                    onChange={handleChange}
-                    
-                >
-                    <option hidden>=== Wybierz opcje ===</option>
-                    <option value="Standard">Standard</option>
-                    <option value="Student">Student</option>
-                    <option value="VIP">VIP</option>
-                    <option value="Premium">Premium</option>
-                    <option value="Speaker">Speaker</option>
-                </select>
-
-                <button
-                  type="submit"
-                  className="btn btn-primary w-100"
-                  onClick={validateForm}
-                >
-                  Dodaj uczestnika
-                </button>
-
-              </form>
-            </section>
-          </div>
-    )}
+  
 
   return (
     <>
@@ -183,7 +258,7 @@ function App() {
                 Zarejestrowani uczestnicy
               </div>
               <div className="display-6 fw-bold">
-                3 <span className="fs-6 text-secondary">/ 10</span>
+                {initialGuests.length} <span className="fs-6 text-secondary">/ 10</span>
               </div>
             </div>
           </div>
@@ -194,7 +269,7 @@ function App() {
                 Wolne miejsca
               </div>
               <div className="display-6 fw-bold text-success">
-                7
+                {10 - initialGuests.length}
               </div>
             </div>
           </div>
@@ -215,7 +290,11 @@ function App() {
 
         <div className="row g-4">
           {/* <!-- REGISTRATION FORM --> */}
-          < GuestItem/>
+          <RegistrationForm
+            guestData={guestData}
+            handleChange={handleChange}
+            validateForm={validateForm}
+          />
 
 
           {/* <!-- GUEST LIST --> */}
@@ -231,7 +310,7 @@ function App() {
                 </h2>
 
                 <span className="badge bg-primary">
-                  3 uczestników
+                  {initialGuests.length} uczestników
                 </span>
 
               </div>
@@ -264,126 +343,9 @@ function App() {
 
               {/* <!-- GUEST ITEMS --> */}
               <div className="list-group list-group-flush">
-
-                {/* <!-- GUEST 1 --> */}
-                <article className="list-group-item px-0 py-3">
-
-                  <div className="d-flex align-items-center gap-3">
-
-                    <div className="guest-avatar">
-                      AK
-                    </div>
-
-                    <div className="flex-grow-1">
-                      <div className="fw-semibold">
-                        Anna Kowalska
-                      </div>
-                      <div className="small text-secondary">
-                        anna@example.com
-                      </div>
-                      <div className="small text-secondary">
-                        501123456
-                      </div>
-                    </div>
-
-                    <div className="text-end">
-                      <span className="badge bg-primary">
-                        Standard
-                      </span>
-                      <div className="mt-2">
-                        <button
-                          className="btn btn-sm btn-outline-danger"
-                          type="button"
-                        >
-                          Usuń
-                        </button>
-                      </div>
-                    </div>
-
-                  </div>
-
-                </article>
-
-
-                {/* <!-- GUEST 2 --> */}
-                <article className="list-group-item px-0 py-3">
-
-                  <div className="d-flex align-items-center gap-3">
-
-                    <div className="guest-avatar">
-                      JN
-                    </div>
-
-                    <div className="flex-grow-1">
-                      <div className="fw-semibold">
-                        Jan Nowak
-                      </div>
-                      <div className="small text-secondary">
-                        jan@example.com
-                      </div>
-                      <div className="small text-secondary">
-                        602123456
-                      </div>
-                    </div>
-
-                    <div className="text-end">
-                      <span className="badge bg-warning text-dark">
-                        VIP
-                      </span>
-                      <div className="mt-2">
-                        <button
-                          className="btn btn-sm btn-outline-danger"
-                          type="button"
-                        >
-                          Usuń
-                        </button>
-                      </div>
-                    </div>
-
-                  </div>
-
-                </article>
-
-
-                {/* <!-- GUEST 3 --> */}
-                <article className="list-group-item px-0 py-3">
-
-                  <div className="d-flex align-items-center gap-3">
-
-                    <div className="guest-avatar">
-                      MW
-                    </div>
-
-                    <div className="flex-grow-1">
-                      <div className="fw-semibold">
-                        Maria Wiśniewska
-                      </div>
-                      <div className="small text-secondary">
-                        maria@example.com
-                      </div>
-                      <div className="small text-secondary">
-                        603123456
-                      </div>
-                    </div>
-
-                    <div className="text-end">
-                      <span className="badge bg-success">
-                        Student
-                      </span>
-                      <div className="mt-2">
-                        <button
-                          className="btn btn-sm btn-outline-danger"
-                          type="button"
-                        >
-                          Usuń
-                        </button>
-                      </div>
-                    </div>
-
-                  </div>
-
-                </article>
-
+                {initialGuests.map((guest) => (
+                  <GuestItem key={guest.id} {...guest} />
+                ))}
               </div>
 
 
